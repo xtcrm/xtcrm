@@ -127,13 +127,20 @@ PORT = 6379
 
 #### 导入数据库
 
-在宝塔面板 **数据库** → 找到对应库 → **导入**，选择项目中的 `/data/xtcrm_data.sql`。
-
-或者命令行：
+推荐使用按模块拆分的部署包（表结构最新，含演示数据）：
 
 ```bash
-mysql -u xtcrm -p xtcrm < data/xtcrm_data.sql
+mysql -u xtcrm -p xtcrm < data/core-structure.sql
+mysql -u xtcrm -p xtcrm < data/crm-structure.sql
+mysql -u xtcrm -p xtcrm < data/crm-seed.sql
+mysql -u xtcrm -p xtcrm < data/core-crm-demo.sql
+mysql -u xtcrm -p xtcrm < data/crm-demo.sql
+mysql -u xtcrm -p xtcrm < data/verify-crm.sql
 ```
+
+详细说明见 `data/README.md`。演示账号 `crm_admin / CrmDemo!2026`，登录后请立即修改密码。
+
+`data/xtcrm_data.sql` 是 2026-06 的旧整库 dump，仅作快速体验保留；新部署请使用上面的部署包。
 
 导入后用宝塔 **面板后台 → 数据库** 确认 `tao_` 开头的表已创建成功。
 
@@ -157,7 +164,7 @@ cd xtcrm
 
 # 2. PHP 环境（宝塔面板）
 # 参考上方「PHP（宝塔面板）」节，安装 PHP 7.4 / MySQL / Redis，
-# 新建网站指向 public/，导入 data/xtcrm_data.sql，配置 .env
+# 新建网站指向 public/，按 data/README.md 导入部署 SQL，配置 .env
 
 # 3. 前端 — 切换到正确的 Node 版本
 cd mpp/crm/frontend-v2
