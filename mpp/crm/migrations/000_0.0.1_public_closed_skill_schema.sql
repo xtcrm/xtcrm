@@ -21,7 +21,7 @@
 --   菜单   INSERT IGNORE / NOT EXISTS
 -- 全程只有 INSERT，没有 DELETE / UPDATE。
 --
--- 表前缀 yoshop_（Db::name 传裸表名时前缀由框架补；SQL 里要写全名）。
+-- 表前缀 tao_（Db::name 传裸表名时前缀由框架补；SQL 里要写全名）。
 -- 菜单段与 migrations/manual/reapply_menu.sql 保持一致。
 -- =============================================
 
@@ -29,16 +29,16 @@
 -- =============================================
 -- 1. 工单主表
 -- =============================================
-CREATE TABLE IF NOT EXISTS `yoshop_workorder_ticket` (
+CREATE TABLE IF NOT EXISTS `tao_workorder_ticket` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `store_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '租户ID',
   `ticket_no` varchar(50) NOT NULL DEFAULT '' COMMENT '工单号 WO-YYYYMMDD-NNN',
-  `type_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '类型ID 对应 yoshop_workorder_type.id',
+  `type_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '类型ID 对应 tao_workorder_type.id',
   `type_name` varchar(100) NOT NULL DEFAULT '' COMMENT '类型名称 建单时快照一份',
   `title` varchar(200) NOT NULL DEFAULT '' COMMENT '工单标题',
   `content` text COMMENT '需求说明',
   `customer_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '关联客户 crm_customer.id',
-  `user_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '提交会员 yoshop_user.user_id',
+  `user_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '提交会员 tao_user.user_id',
   `submitter_type` tinyint(3) unsigned NOT NULL DEFAULT 2 COMMENT '提交人类型 1会员 2员工',
   `submitter_user_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '提交员工 store_user.store_user_id',
   `contact_name` varchar(50) NOT NULL DEFAULT '' COMMENT '联系人',
@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS `yoshop_workorder_ticket` (
 -- =============================================
 -- 2. 工单材料项（建单时按类型的材料模板快照生成）
 -- =============================================
-CREATE TABLE IF NOT EXISTS `yoshop_workorder_item` (
+CREATE TABLE IF NOT EXISTS `tao_workorder_item` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `store_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '租户ID',
   `ticket_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '工单ID',
@@ -87,8 +87,8 @@ CREATE TABLE IF NOT EXISTS `yoshop_workorder_item` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='工单材料项';
 
 -- 老环境补 is_delete（本列原先由 002 单独加；新装时上面建表已含，这里是幂等守卫）
-SET @exists_item_del = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='yoshop_workorder_item' AND COLUMN_NAME='is_delete');
-SET @stmt_item_del = IF(@exists_item_del = 0, 'ALTER TABLE `yoshop_workorder_item` ADD COLUMN `is_delete` tinyint(3) unsigned NOT NULL DEFAULT 0 COMMENT ''软删除''', 'SELECT 1');
+SET @exists_item_del = (SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='tao_workorder_item' AND COLUMN_NAME='is_delete');
+SET @stmt_item_del = IF(@exists_item_del = 0, 'ALTER TABLE `tao_workorder_item` ADD COLUMN `is_delete` tinyint(3) unsigned NOT NULL DEFAULT 0 COMMENT ''软删除''', 'SELECT 1');
 PREPARE s_item_del FROM @stmt_item_del;
 EXECUTE s_item_del;
 DEALLOCATE PREPARE s_item_del;
@@ -98,7 +98,7 @@ DEALLOCATE PREPARE s_item_del;
 -- 3. 工单附件（挂到材料项 或 挂到某条时间线回复）
 --    一个材料项可挂多行 = 多文件；只存 file_id，文件本身统一由 upload_file 管
 -- =============================================
-CREATE TABLE IF NOT EXISTS `yoshop_workorder_file` (
+CREATE TABLE IF NOT EXISTS `tao_workorder_file` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `store_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '租户ID',
   `ticket_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '工单ID',
@@ -120,10 +120,10 @@ CREATE TABLE IF NOT EXISTS `yoshop_workorder_file` (
 -- =============================================
 -- 4. 工单材料模板（类型 → 该类型需要客户提交哪些材料，租户可配）
 -- =============================================
-CREATE TABLE IF NOT EXISTS `yoshop_workorder_material` (
+CREATE TABLE IF NOT EXISTS `tao_workorder_material` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `store_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '租户ID',
-  `type_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '类型ID 对应 yoshop_workorder_type.id',
+  `type_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '类型ID 对应 tao_workorder_type.id',
   `item_key` varchar(50) NOT NULL DEFAULT '' COMMENT '材料标识',
   `name` varchar(100) NOT NULL DEFAULT '' COMMENT '材料名称',
   `is_required` tinyint(3) unsigned NOT NULL DEFAULT 1 COMMENT '1必交 0选交',
@@ -142,7 +142,7 @@ CREATE TABLE IF NOT EXISTS `yoshop_workorder_material` (
 -- =============================================
 -- 5. 工单时间线
 -- =============================================
-CREATE TABLE IF NOT EXISTS `yoshop_workorder_log` (
+CREATE TABLE IF NOT EXISTS `tao_workorder_log` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `store_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '租户ID',
   `ticket_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '工单ID',
@@ -163,7 +163,7 @@ CREATE TABLE IF NOT EXISTS `yoshop_workorder_log` (
 -- =============================================
 -- 6. 工单类型（租户自定义，不在代码里写死）
 -- =============================================
-CREATE TABLE IF NOT EXISTS `yoshop_workorder_type` (
+CREATE TABLE IF NOT EXISTS `tao_workorder_type` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
   `store_id` int(11) unsigned NOT NULL DEFAULT 0 COMMENT '租户ID',
   `name` varchar(100) NOT NULL DEFAULT '' COMMENT '类型名称',
@@ -185,7 +185,7 @@ CREATE TABLE IF NOT EXISTS `yoshop_workorder_type` (
 -- ============================================================
 -- opencrm：API 密钥表（CRM 设置 → API 密钥 使用）
 -- ============================================================
-CREATE TABLE IF NOT EXISTS `yoshop_crm_api_key` (
+CREATE TABLE IF NOT EXISTS `tao_crm_api_key` (
   `id` int NOT NULL AUTO_INCREMENT,
   `store_id` int NOT NULL COMMENT '租户ID',
   `store_user_id` int unsigned NOT NULL DEFAULT 0 COMMENT '绑定的商家用户ID(0=未绑定)',

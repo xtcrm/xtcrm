@@ -8,8 +8,8 @@
 -- 只删 fun_type='crm' 的菜单；发票（invoice）不在删除范围内。
 -- ============================================================
 
-DELETE FROM yoshop_store_role_menu WHERE menu_id IN (
-    SELECT menu_id FROM yoshop_store_menu
+DELETE FROM tao_store_role_menu WHERE menu_id IN (
+    SELECT menu_id FROM tao_store_menu
     WHERE fun_type = 'crm' AND (
         path LIKE '/app/leadledger%'
         OR path LIKE '/app/website%'
@@ -23,7 +23,7 @@ DELETE FROM yoshop_store_role_menu WHERE menu_id IN (
     )
 );
 
-DELETE FROM yoshop_store_menu
+DELETE FROM tao_store_menu
 WHERE fun_type = 'crm' AND (
     path LIKE '/app/leadledger%'
     OR path LIKE '/app/website%'
